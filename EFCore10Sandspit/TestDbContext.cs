@@ -19,7 +19,8 @@ public class TestDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.OwnsOne(o => o.Address, b =>
             {
-                b.OwnsOne(o => o.Nested);
+                b.HasKey(e => e.Id);
+                b.OwnsOne(o => o.Nested, e => e.HasKey(e => e.Id));
                 b.ToJson();
             });
 
