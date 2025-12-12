@@ -16,11 +16,12 @@ public class TestDbContext : DbContext
     {
         modelBuilder.Entity<Person>(entity =>
         {
-            entity.HasKey(e => e.Id);
             entity.OwnsOne(o => o.Address, b =>
             {
-                b.HasKey(e => e.Id);
-                b.OwnsOne(o => o.Nested, e => e.HasKey(e => e.Id));
+                b.OwnsOne(o => o.Nested, x =>
+                {
+                    x.Property<Guid>("AddressIdentifier");
+                });
                 b.ToJson();
             });
 
@@ -29,6 +30,27 @@ public class TestDbContext : DbContext
                 b.ToJson();
             });
         });
+    }
+
+    public override int SaveChanges()
+    {
+        ChangeTracker.Entries().ToList().ForEach(
+            x =>
+            {
+                if (x.Entity is Address)
+                {
+                    var addressEntry = x.Entity as Address;
+                    if (addressEntry.Nested is null)
+                        return;
+
+                    var nestedEntry = Entry(addressEntry.Nested);
+
+                    var property = nestedEntry.Property("AddressIdentifier");
+                    property.CurrentValue = addressEntry.Id;
+                }
+            });
+
+        return base.SaveChanges();
     }
 }
 
