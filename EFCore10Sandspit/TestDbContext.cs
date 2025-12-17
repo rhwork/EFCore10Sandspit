@@ -16,16 +16,14 @@ public class TestDbContext : DbContext
     {
         modelBuilder.Entity<Person>(entity =>
         {
-            entity.OwnsOne(o => o.Address, b =>
+            entity.ComplexProperty(o => o.Address, b =>
             {
-                b.OwnsOne(o => o.Nested, x =>
-                {
-                    x.Property<Guid>("AddressIdentifier");
-                });
+                b.Property(x => x.Street);
+                b.ComplexProperty(o => o.Nested, e => e.HasJsonPropertyName("_nested"));
                 b.ToJson();
             });
 
-            entity.OwnsMany(o => o.Employments, b =>
+            entity.ComplexCollection(o => o.Employments, b =>
             {
                 b.ToJson();
             });
@@ -34,21 +32,21 @@ public class TestDbContext : DbContext
 
     public override int SaveChanges()
     {
-        ChangeTracker.Entries().ToList().ForEach(
-            x =>
-            {
-                if (x.Entity is Address)
-                {
-                    var addressEntry = x.Entity as Address;
-                    if (addressEntry.Nested is null)
-                        return;
+        //ChangeTracker.Entries().ToList().ForEach(
+        //    x =>
+        //    {
+        //        if (x.Entity is Address)
+        //        {
+        //            var addressEntry = x.Entity as Address;
+        //            if (addressEntry.Nested is null)
+        //                return;
 
-                    var nestedEntry = Entry(addressEntry.Nested);
+        //            var nestedEntry = Entry(addressEntry.Nested);
 
-                    var property = nestedEntry.Property("AddressIdentifier");
-                    property.CurrentValue = addressEntry.Id;
-                }
-            });
+        //            var property = nestedEntry.Property("AddressIdentifier");
+        //            property.CurrentValue = addressEntry.Id;
+        //        }
+        //    });
 
         return base.SaveChanges();
     }
@@ -62,7 +60,7 @@ public class Person
     public string Name { get; private set; } = default!;
     public Address Address { get; private set; } = default!;
     public List<Employment> _employments = [];
-    public IReadOnlyList<Employment> Employments => _employments.AsReadOnly();
+    public List<Employment> Employments => _employments;
 
     public static Person CreateNew(string name)
     {
@@ -76,6 +74,11 @@ public class Person
     public void SetAddress(Address address)
     {
         Address = address;
+    }
+
+    public void SetNestedAddress(NestedEntity nested)
+    {
+        Address.SetNestedEntity(nested);
     }
 
     public void AddEmployment(Employment employment)
@@ -138,6 +141,11 @@ public class NestedEntity
 
     public Guid Id { get; private set; }
     public string Text { get; private set; } = default!;
+
+    public void SetValue(string x)
+    {
+        Text = x;
+    }
 
     public static NestedEntity CreateNew(string text)
     {
