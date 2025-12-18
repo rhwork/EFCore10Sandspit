@@ -26,11 +26,6 @@ changeTrackerEntityEntries.ToList().ForEach(e =>
 {
     Console.WriteLine($"Entity: {e.Entity.GetType().Name}, State: {e.State}");
 
-    foreach (var property in e.Properties)
-    {
-        Console.WriteLine($" {property.Metadata.Name}: {property.CurrentValue} (Modified: {property.IsModified})");
-    }
-
     foreach (var complexProperty1 in e.ComplexProperties)
     {
         Console.WriteLine($" ComplexProperty: {complexProperty1.Metadata.Name}: (Modified: {complexProperty1.IsModified})");

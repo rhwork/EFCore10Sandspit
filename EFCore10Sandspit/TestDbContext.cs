@@ -25,6 +25,17 @@ public class TestDbContext : DbContext
             {
                 b.ToJson();
             });
+
+            //entity.OwnsOne(o => o.Address, b =>
+            //{
+            //    b.OwnsOne(o => o.Nested);
+            //    b.ToJson();
+            //});
+
+            //entity.OwnsMany(o => o.Employments, b =>
+            //{
+            //    b.ToJson();
+            //});
         });
     }
 }
