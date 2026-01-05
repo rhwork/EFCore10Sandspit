@@ -15,6 +15,7 @@ public class TestDbContext : DbContext
     {
         modelBuilder.Entity<PersonAggregateRoot>(entity =>
         {
+            entity.PrimitiveCollection(x => x.PrimitiveCol);
             entity.ComplexProperty(o => o.Address, b =>
             {
                 b.ComplexProperty(o => o.Nested);

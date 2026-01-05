@@ -10,6 +10,7 @@ public class PersonAggregateRoot
     public AddressEntity Address { get; private set; } = default!;
     public List<EmploymentEntity> _employments = [];
     public List<EmploymentEntity> Employments => _employments;
+    public List<string> PrimitiveCol = new List<string>();
 
     public static PersonAggregateRoot CreateNew(string name)
     {
@@ -27,6 +28,8 @@ public class PersonAggregateRoot
     public void DeleteNestedAddress() => Address.RemoveNested();
 
     public void AddEmployment(EmploymentEntity employment) => _employments.Add(employment);
+
+    public void AddToPrimitiveCol(string value) => PrimitiveCol.Add(value);
 }
 
 public class EmploymentEntity

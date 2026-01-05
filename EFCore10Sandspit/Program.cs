@@ -11,6 +11,7 @@ person.AddEmployment(EmploymentEntity.CreateNew("Acme Corp 2"));
 var address = AddressEntity.CreateNew("123 Main St123 Main", "Metropolis");
 address.SetNestedEntity(NestedEntity.CreateNew("Some Value"));
 person.SetAddress(address);
+person.AddToPrimitiveCol("test");
 dbContext.Persons.Add(person);
 dbContext.SaveChanges();
 
@@ -19,13 +20,20 @@ var newDbContext = new TestDbContext();
 var retrievedPerson = newDbContext.Persons.First();
 retrievedPerson.Employments.First().SetCompanyName("Test");
 retrievedPerson.DeleteNestedAddress();
-
+retrievedPerson.AddToPrimitiveCol("sdfsdf");
 var changeTrackerEntityEntries = newDbContext.ChangeTracker.Entries();
-
+var entry = dbContext.Entry(retrievedPerson.PrimitiveCol);
 changeTrackerEntityEntries.ToList().ForEach(e =>
 {
     Console.WriteLine($"Entity: {e.Entity.GetType().Name}, State: {e.State}");
 
+    foreach (var property in e.Properties)
+    {
+        if (property.Metadata.IsPrimitiveCollection)
+        {
+            Console.WriteLine(property.OriginalValue.GetType());
+        }
+    }
     foreach (var complexProperty1 in e.ComplexProperties)
     {
         Console.WriteLine($" ComplexProperty: {complexProperty1.Metadata.Name}: (Modified: {complexProperty1.IsModified})");
